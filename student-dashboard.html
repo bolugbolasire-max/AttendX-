@@ -2,371 +2,370 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Dashboard | AttendX</title>
-  <script
-    src="https://js.sentry-cdn.com/f44bead631069101d38d346aee2b8eb4.min.js"
-    crossorigin="anonymous"
-  ></script>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="dashboard.css">
-  <link rel="stylesheet" href="ai-chat-widget.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Student Dashboard | AttendX</title>
+ <script
+ src="https://js.sentry-cdn.com/f44bead631069101d38d346aee2b8eb4.min.js"
+ crossorigin="anonymous"
+ ></script>
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="dashboard-icons.css">
+ <link rel="stylesheet" href="ai-chat-widget.css">
+ <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-  <div id="loadingScreen" class="loading-screen">
-    <div class="loading-content">
-      <h2 class="loading-logo">🎓 AttendX</h2>
-      <p class="loading-text">Loading<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></p>
-    </div>
-  </div>
+ <div id="loadingScreen" class="loading-screen">
+ <div class="loading-content">
+ <h2 class="loading-logo">AttendX</h2>
+ <p class="loading-text">Loading<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></p>
+ </div>
+ </div>
 
-  <div id="dashboardContent" class="dashboard-wrapper" style="display: none;">
+ <div id="dashboardContent" class="dashboard-wrapper" style="display: none;">
 
-    <aside class="sidebar">
-      <div class="sidebar-logo">
-        <div class="sidebar-logo-text">
-          <h2>🎓 AttendX</h2>
-          <p>Student Panel</p>
-        </div>
-        <button id="themeToggleDash">🌙</button>
-      </div>
+ <aside class="sidebar">
+ <div class="sidebar-logo">
+ <div class="sidebar-logo-text">
+ <h2>AttendX</h2>
+ <p>Student Panel</p>
+ </div>
+ <button id="themeToggleDash">🌙</button>
+ </div>
 
-      <nav class="sidebar-nav">
-        <a href="#" class="nav-item active" data-section="overview">📊 Overview</a>
-        <a href="#" class="nav-item" data-section="checkin">📷 Check In</a>
-        <a href="#" class="nav-item" data-section="courses">📚 My Courses</a>
-        <a href="#" class="nav-item" data-section="history">🕒 Attendance History</a>
-        <a href="#" class="nav-item" data-section="analytics">📈 Analytics</a>
-        <a href="#" class="nav-item" data-section="profile">👤 My Profile</a>
-      </nav>
+ <nav class="sidebar-nav">
+ <a href="#" class="nav-item active" data-section="overview"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z"/></svg></span>Overview</a>
+ <a href="#" class="nav-item" data-section="checkin"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h1.5l1-1.5h7l1 1.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></span>Check In</a>
+ <a href="#" class="nav-item" data-section="courses"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>My Courses</a>
+ <a href="#" class="nav-item" data-section="history"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Attendance History</a>
+ <a href="#" class="nav-item" data-section="analytics"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>Analytics</a>
+ <a href="#" class="nav-item" data-section="profile"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span>My Profile</a>
+ </nav>
 
-      <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
-    </aside>
+ <button id="logoutBtn" class="logout-btn">Logout</button>
+ </aside>
 
-    <main class="main-content">
+ <main class="main-content">
 
-      <header class="dashboard-header">
-        <div style="display:flex; align-items:center; gap:14px;">
-          <div id="profileAvatarSmall" style="width:44px; height:44px; border-radius:50%; background:var(--bg-alt); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.2rem; overflow:hidden; flex-shrink:0;">👤</div>
-          <div>
-            <h1 id="welcomeMessage">Welcome, Student</h1>
-            <p id="schoolLine" class="header-subtext"></p>
-          </div>
-        </div>
-        <div class="header-user">
-          <span id="userEmail"></span>
-        </div>
-      </header>
+ <header class="dashboard-header">
+ <div style="display:flex; align-items:center; gap:14px;">
+ <div id="profileAvatarSmall" style="width:44px; height:44px; border-radius:50%; background:var(--bg-alt); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.2rem; overflow:hidden; flex-shrink:0;"></div>
+ <div>
+ <h1 id="welcomeMessage">Welcome, Student</h1>
+ <p id="schoolLine" class="header-subtext"></p>
+ </div>
+ </div>
+ <div class="header-user">
+ <span id="userEmail"></span>
+ </div>
+ </header>
 
-      <!-- OVERVIEW -->
-      <section id="overview" class="dashboard-section active">
-        <h2>Overview</h2>
+ <!-- OVERVIEW -->
+ <section id="overview" class="dashboard-section active">
+ <h2>Overview</h2>
 
-        <div class="session-card" style="display:flex; align-items:center; gap:18px; max-width:100%;">
-          <div id="profileAvatarLarge" style="width:72px; height:72px; border-radius:50%; background:var(--bg-alt); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:2rem; overflow:hidden; flex-shrink:0;">👤</div>
-          <div>
-            <h3 id="overviewName" style="margin-bottom:4px;">Student</h3>
-            <p id="overviewLevelDept" style="color:var(--text-light); font-size:0.9rem;"></p>
-            <p id="todayStatusLine" style="margin-top:8px; font-size:0.9rem; font-weight:600;"></p>
-          </div>
-        </div>
+ <div class="session-card" style="display:flex; align-items:center; gap:18px; max-width:100%;">
+ <div id="profileAvatarLarge" style="width:72px; height:72px; border-radius:50%; background:var(--bg-alt); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:2rem; overflow:hidden; flex-shrink:0;"></div>
+ <div>
+ <h3 id="overviewName" style="margin-bottom:4px;">Student</h3>
+ <p id="overviewLevelDept" style="color:var(--text-light); font-size:0.9rem;"></p>
+ <p id="todayStatusLine" style="margin-top:8px; font-size:0.9rem; font-weight:600;"></p>
+ </div>
+ </div>
 
-        <div class="stat-cards">
-          <div class="stat-card">
-            <div class="stat-card-icon">📚</div>
-            <div class="stat-card-body">
-              <h3 id="totalCoursesStat">0</h3>
-              <p>Total Courses</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon green">✅</div>
-            <div class="stat-card-body">
-              <h3 id="totalCheckIns">0</h3>
-              <p>Classes Attended</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon rose">❌</div>
-            <div class="stat-card-body">
-              <h3 id="classesMissedStat">0</h3>
-              <p>Classes Missed</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon amber">📊</div>
-            <div class="stat-card-body">
-              <h3 id="attendanceRateStat">0%</h3>
-              <p>Attendance Rate</p>
-            </div>
-          </div>
-        </div>
-      </section>
+ <div class="stat-cards">
+ <div class="stat-card">
+ <div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="totalCoursesStat">0</h3>
+ <p>Total Courses</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon green"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="totalCheckIns">0</h3>
+ <p>Classes Attended</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon rose"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="classesMissedStat">0</h3>
+ <p>Classes Missed</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon amber"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="attendanceRateStat">0%</h3>
+ <p>Attendance Rate</p>
+ </div>
+ </div>
+ </div>
+ </section>
 
-      <!-- CHECK IN -->
-      <section id="checkin" class="dashboard-section">
-        <h2>Check In</h2>
+ <!-- CHECK IN -->
+ <section id="checkin" class="dashboard-section">
+ <h2>Check In</h2>
 
-        <div id="faceStepCard" class="session-card" style="max-width: 480px;">
-          <h3>😊 Face Verification</h3>
-          <p class="request-hint">
-            First, we'll confirm your face is visible to the camera. This helps prevent
-            someone else checking in on your behalf. Your photo is stored with this
-            check-in only — it isn't used for facial identity matching.
-          </p>
+ <div id="faceStepCard" class="session-card" style="max-width: 480px;">
+ <h3>Face Verification</h3>
+ <p class="request-hint">First, we'll confirm your face is visible to the camera. This helps prevent
+ someone else checking in on your behalf. Your photo is stored with this
+ check-in only — it isn't used for facial identity matching.
+ </p>
 
-          <div id="faceCameraContainer" style="display: none;">
-            <video id="faceVideo" autoplay playsinline muted style="width: 100%; border-radius: 10px; background: #000;"></video>
-            <canvas id="faceCanvas" style="display: none;"></canvas>
-          </div>
+ <div id="faceCameraContainer" style="display: none;">
+ <video id="faceVideo" autoplay playsinline muted style="width: 100%; border-radius: 10px; background: #000;"></video>
+ <canvas id="faceCanvas" style="display: none;"></canvas>
+ </div>
 
-          <div id="faceMessage" class="form-message"></div>
+ <div id="faceMessage" class="form-message"></div>
 
-          <button id="startFaceBtn" type="button">😊 Verify My Face</button>
-          <button id="captureFaceBtn" type="button" style="display: none;">📸 Capture</button>
-          <button id="retakeFaceBtn" type="button" style="display: none; background: var(--text-light);">Retake</button>
-        </div>
+ <button id="startFaceBtn" type="button">Verify My Face</button>
+ <button id="captureFaceBtn" type="button" style="display: none;">Capture</button>
+ <button id="retakeFaceBtn" type="button" style="display: none; background: var(--text-light);">Retake</button>
+ </div>
 
-        <div id="scanStepCard" class="session-card" style="max-width: 480px; display: none;">
-          <h3>📷 Scan Session QR Code</h3>
-          <p class="request-hint">
-            Point your camera at the QR code your lecturer is displaying.
-            Your location will be checked before you're marked present.
-          </p>
+ <div id="scanStepCard" class="session-card" style="max-width: 480px; display: none;">
+ <h3>Scan Session QR Code</h3>
+ <p class="request-hint">Point your camera at the QR code your lecturer is displaying.
+ Your location will be checked before you're marked present.
+ </p>
 
-          <div id="qrReaderContainer" style="display: none;">
-            <div id="qrReader" style="width: 100%; border-radius: 10px; overflow: hidden;"></div>
-          </div>
+ <div id="qrReaderContainer" style="display: none;">
+ <div id="qrReader" style="width: 100%; border-radius: 10px; overflow: hidden;"></div>
+ </div>
 
-          <div id="checkinMessage" class="form-message"></div>
+ <div id="checkinMessage" class="form-message"></div>
 
-          <button id="startScanBtn" type="button">📷 Start Scanning</button>
-          <button id="stopScanBtn" type="button" style="display: none; background: var(--text-light); margin-top: 8px;">Cancel Scan</button>
-        </div>
+ <button id="startScanBtn" type="button">Start Scanning</button>
+ <button id="stopScanBtn" type="button" style="display: none; background: var(--text-light); margin-top: 8px;">Cancel Scan</button>
+ </div>
 
-        <div id="checkinResultCard" class="session-card" style="display: none; max-width: 480px;">
-          <h3 id="checkinResultTitle"></h3>
-          <p id="checkinResultText" style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 16px;"></p>
-          <button id="scanAnotherBtn" type="button">Scan Another Session</button>
-        </div>
+ <div id="checkinResultCard" class="session-card" style="display: none; max-width: 480px;">
+ <h3 id="checkinResultTitle"></h3>
+ <p id="checkinResultText" style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 16px;"></p>
+ <button id="scanAnotherBtn" type="button">Scan Another Session</button>
+ </div>
 
-      </section>
+ </section>
 
-      <!-- MY COURSES -->
-      <section id="courses" class="dashboard-section">
-        <h2>My Courses</h2>
+ <!-- MY COURSES -->
+ <section id="courses" class="dashboard-section">
+ <h2>My Courses</h2>
 
-        <div class="session-card">
-          <h3>📖 Registered Courses</h3>
-          <div id="myCoursesList" class="session-history-list">
-            <p class="placeholder-text">Loading your courses...</p>
-          </div>
-        </div>
+ <div class="session-card">
+ <h3>Registered Courses</h3>
+ <div id="myCoursesList" class="session-history-list">
+ <p class="placeholder-text">Loading your courses...</p>
+ </div>
+ </div>
 
-        <div class="session-card">
-          <h3>➕ Enroll in a Course</h3>
-          <p class="request-hint">Browse available courses at your school and enroll.</p>
+ <div class="session-card">
+ <h3>Enroll in a Course</h3>
+ <p class="request-hint">Browse available courses at your school and enroll.</p>
 
-          <div class="form-group">
-            <label for="enrollSearchInput">Search Courses</label>
-            <input type="text" id="enrollSearchInput" placeholder="Search by name, code, or department">
-          </div>
+ <div class="form-group">
+ <label for="enrollSearchInput">Search Courses</label>
+ <input type="text" id="enrollSearchInput" placeholder="Search by name, code, or department">
+ </div>
 
-          <div class="form-group">
-            <label for="enrollLevelFilter">Filter by Level</label>
-            <select id="enrollLevelFilter">
-              <option value="">All levels</option>
-            </select>
-          </div>
+ <div class="form-group">
+ <label for="enrollLevelFilter">Filter by Level</label>
+ <select id="enrollLevelFilter">
+ <option value="">All levels</option>
+ </select>
+ </div>
 
-          <div class="form-group">
-            <label for="enrollSemesterFilter">Filter by Semester</label>
-            <select id="enrollSemesterFilter">
-              <option value="">All semesters</option>
-              <option value="First">First</option>
-              <option value="Second">Second</option>
-            </select>
-          </div>
+ <div class="form-group">
+ <label for="enrollSemesterFilter">Filter by Semester</label>
+ <select id="enrollSemesterFilter">
+ <option value="">All semesters</option>
+ <option value="First">First</option>
+ <option value="Second">Second</option>
+ </select>
+ </div>
 
-          <div id="enrollMessage" class="form-message"></div>
-        </div>
+ <div id="enrollMessage" class="form-message"></div>
+ </div>
 
-        <div class="session-card">
-          <h3>🗂 Available Courses</h3>
-          <div id="availableCoursesList" class="session-history-list">
-            <p class="placeholder-text">Loading available courses...</p>
-          </div>
-        </div>
+ <div class="session-card">
+ <h3>Available Courses</h3>
+ <div id="availableCoursesList" class="session-history-list">
+ <p class="placeholder-text">Loading available courses...</p>
+ </div>
+ </div>
 
-      </section>
+ </section>
 
-      <!-- HISTORY -->
-      <section id="history" class="dashboard-section">
-        <h2>Attendance History</h2>
+ <!-- HISTORY -->
+ <section id="history" class="dashboard-section">
+ <h2>Attendance History</h2>
 
-        <div class="session-card">
-          <h3>🔍 Search &amp; Filter</h3>
+ <div class="session-card">
+ <h3>Search &amp; Filter</h3>
 
-          <div class="form-group">
-            <label for="historySearchInput">Search</label>
-            <input type="text" id="historySearchInput" placeholder="Search by course name">
-          </div>
+ <div class="form-group">
+ <label for="historySearchInput">Search</label>
+ <input type="text" id="historySearchInput" placeholder="Search by course name">
+ </div>
 
-          <div class="form-group">
-            <label for="historyCourseFilter">Filter by Course</label>
-            <select id="historyCourseFilter">
-              <option value="">All courses</option>
-            </select>
-          </div>
+ <div class="form-group">
+ <label for="historyCourseFilter">Filter by Course</label>
+ <select id="historyCourseFilter">
+ <option value="">All courses</option>
+ </select>
+ </div>
 
-          <div class="form-group">
-            <label for="historySemesterFilter">Filter by Semester</label>
-            <select id="historySemesterFilter">
-              <option value="">All semesters</option>
-              <option value="First">First</option>
-              <option value="Second">Second</option>
-            </select>
-          </div>
+ <div class="form-group">
+ <label for="historySemesterFilter">Filter by Semester</label>
+ <select id="historySemesterFilter">
+ <option value="">All semesters</option>
+ <option value="First">First</option>
+ <option value="Second">Second</option>
+ </select>
+ </div>
 
-          <div class="form-group">
-            <label for="historyDateFilter">Filter by Date</label>
-            <input type="date" id="historyDateFilter">
-          </div>
+ <div class="form-group">
+ <label for="historyDateFilter">Filter by Date</label>
+ <input type="date" id="historyDateFilter">
+ </div>
 
-          <button id="downloadHistoryBtn" type="button">⬇️ Download History (CSV)</button>
-        </div>
+ <button id="downloadHistoryBtn" type="button">Download History (CSV)</button>
+ </div>
 
-        <div class="session-card">
-          <h3>🕒 My Check-ins</h3>
-          <div id="historyList" class="session-history-list">
-            <p class="placeholder-text">Loading history...</p>
-          </div>
-        </div>
+ <div class="session-card">
+ <h3>My Check-ins</h3>
+ <div id="historyList" class="session-history-list">
+ <p class="placeholder-text">Loading history...</p>
+ </div>
+ </div>
 
-      </section>
+ </section>
 
-      <!-- ANALYTICS -->
-      <section id="analytics" class="dashboard-section">
-        <h2>Analytics</h2>
+ <!-- ANALYTICS -->
+ <section id="analytics" class="dashboard-section">
+ <h2>Analytics</h2>
 
-        <div class="stat-cards">
-          <div class="stat-card">
-            <div class="stat-card-icon amber">📊</div>
-            <div class="stat-card-body">
-              <h3 id="analyticsOverallRate">0%</h3>
-              <p>Overall Attendance</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon green">✅</div>
-            <div class="stat-card-body">
-              <h3 id="analyticsPresentTotal">0</h3>
-              <p>Present</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon rose">❌</div>
-            <div class="stat-card-body">
-              <h3 id="analyticsAbsentTotal">0</h3>
-              <p>Absent</p>
-            </div>
-          </div>
-        </div>
+ <div class="stat-cards">
+ <div class="stat-card">
+ <div class="stat-card-icon amber"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="analyticsOverallRate">0%</h3>
+ <p>Overall Attendance</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon green"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="analyticsPresentTotal">0</h3>
+ <p>Present</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon rose"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="analyticsAbsentTotal">0</h3>
+ <p>Absent</p>
+ </div>
+ </div>
+ </div>
 
-        <div class="session-card" style="max-width: 100%;">
-          <h3>📚 Course-by-Course Attendance</h3>
-          <div id="courseAttendanceBreakdown">
-            <p class="placeholder-text">Loading...</p>
-          </div>
-        </div>
+ <div class="session-card" style="max-width: 100%;">
+ <h3>Course-by-Course Attendance</h3>
+ <div id="courseAttendanceBreakdown">
+ <p class="placeholder-text">Loading...</p>
+ </div>
+ </div>
 
-        <div class="session-card" style="max-width: 100%;">
-          <h3>📈 Monthly Attendance Trend</h3>
-          <div id="monthlyTrendContainer">
-            <p class="placeholder-text">Loading...</p>
-          </div>
-        </div>
+ <div class="session-card" style="max-width: 100%;">
+ <h3>Monthly Attendance Trend</h3>
+ <div id="monthlyTrendContainer">
+ <p class="placeholder-text">Loading...</p>
+ </div>
+ </div>
 
-      </section>
+ </section>
 
-      <!-- PROFILE -->
-      <section id="profile" class="dashboard-section">
-        <h2>My Profile</h2>
+ <!-- PROFILE -->
+ <section id="profile" class="dashboard-section">
+ <h2>My Profile</h2>
 
-        <div class="session-card">
-          <h3>👤 Profile Details</h3>
-          <p><strong id="profileFullName">—</strong></p>
-          <p style="color:var(--text-light); font-size:0.85rem; margin-top:4px;" id="profileMatric"></p>
-          <p style="color:var(--text-light); font-size:0.85rem; margin-top:4px;" id="profileDeptLevel"></p>
-        </div>
+ <div class="session-card">
+ <h3>Profile Details</h3>
+ <p><strong id="profileFullName">—</strong></p>
+ <p style="color:var(--text-light); font-size:0.85rem; margin-top:4px;" id="profileMatric"></p>
+ <p style="color:var(--text-light); font-size:0.85rem; margin-top:4px;" id="profileDeptLevel"></p>
+ </div>
 
-        <div class="session-card">
-          <h3>📱 Update Phone Number</h3>
+ <div class="session-card">
+ <h3>Update Phone Number</h3>
 
-          <div class="form-group">
-            <label for="profilePhoneInput">Phone Number</label>
-            <input type="tel" id="profilePhoneInput" placeholder="e.g. 08012345678">
-          </div>
+ <div class="form-group">
+ <label for="profilePhoneInput">Phone Number</label>
+ <input type="tel" id="profilePhoneInput" placeholder="e.g. 08012345678">
+ </div>
 
-          <div id="profilePhoneMessage" class="form-message"></div>
+ <div id="profilePhoneMessage" class="form-message"></div>
 
-          <button id="savePhoneBtn" type="button">Save Phone Number</button>
-        </div>
+ <button id="savePhoneBtn" type="button">Save Phone Number</button>
+ </div>
 
-        <div class="session-card">
-          <h3>✉️ Update Email</h3>
-          <p class="request-hint">You'll need to re-enter your current password to confirm this change, and verify the new email address.</p>
+ <div class="session-card">
+ <h3>Update Email</h3>
+ <p class="request-hint">You'll need to re-enter your current password to confirm this change, and verify the new email address.</p>
 
-          <div class="form-group">
-            <label for="profileEmailInput">New Email Address</label>
-            <input type="email" id="profileEmailInput" placeholder="new-email@example.com">
-          </div>
+ <div class="form-group">
+ <label for="profileEmailInput">New Email Address</label>
+ <input type="email" id="profileEmailInput" placeholder="new-email@example.com">
+ </div>
 
-          <div class="form-group">
-            <label for="profileEmailPassword">Current Password</label>
-            <input type="password" id="profileEmailPassword" placeholder="Enter current password">
-          </div>
+ <div class="form-group">
+ <label for="profileEmailPassword">Current Password</label>
+ <input type="password" id="profileEmailPassword" placeholder="Enter current password">
+ </div>
 
-          <div id="profileEmailMessage" class="form-message"></div>
+ <div id="profileEmailMessage" class="form-message"></div>
 
-          <button id="saveEmailBtn" type="button">Update Email</button>
-        </div>
+ <button id="saveEmailBtn" type="button">Update Email</button>
+ </div>
 
-        <div class="session-card">
-          <h3>🔒 Change Password</h3>
+ <div class="session-card">
+ <h3>Change Password</h3>
 
-          <div class="form-group">
-            <label for="currentPasswordInput">Current Password</label>
-            <input type="password" id="currentPasswordInput" placeholder="Enter current password">
-          </div>
+ <div class="form-group">
+ <label for="currentPasswordInput">Current Password</label>
+ <input type="password" id="currentPasswordInput" placeholder="Enter current password">
+ </div>
 
-          <div class="form-group">
-            <label for="newPasswordInput">New Password</label>
-            <input type="password" id="newPasswordInput" placeholder="Enter new password">
-          </div>
+ <div class="form-group">
+ <label for="newPasswordInput">New Password</label>
+ <input type="password" id="newPasswordInput" placeholder="Enter new password">
+ </div>
 
-          <div id="profilePasswordMessage" class="form-message"></div>
+ <div id="profilePasswordMessage" class="form-message"></div>
 
-          <button id="changePasswordBtn" type="button">Change Password</button>
-        </div>
+ <button id="changePasswordBtn" type="button">Change Password</button>
+ </div>
 
-      </section>
+ </section>
 
-    </main>
-  </div>
+ </main>
+ </div>
 
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
-  <script src="dashboard-theme.js"></script>
-  <script type="module" src="student-dashboard.js"></script>
-  <script type="module" src="ai-notifications.js"></script>
-  <script src="ai-nlp-engine.js"></script>
-  <script src="ai-chat-widget.js" defer></script>
-  <script type="module" src="ai-student-handlers.js"></script>
+ <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+ <script src="dashboard-theme.js"></script>
+ <script type="module" src="student-dashboard.js"></script>
+ <script type="module" src="ai-notifications.js"></script>
+ <script src="ai-nlp-engine.js"></script>
+ <script src="ai-chat-widget.js" defer></script>
+ <script type="module" src="ai-student-handlers.js"></script>
 
 </body>
 </html>

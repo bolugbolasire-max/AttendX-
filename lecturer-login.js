@@ -8,6 +8,12 @@ import {
   doc,
   getDoc
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import {
+  checkLoginAllowed,
+  recordFailedAttempt,
+  clearLoginAttempts,
+  RATE_LIMIT_CONFIG
+} from "./login-rate-limit.js";
 
 const loginForm = document.getElementById("loginForm");
 const loginBtn = document.getElementById("loginBtn");
@@ -21,11 +27,6 @@ function showMessage(text, type) {
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  // Require the reCAPTCHA checkbox to be completed before attempting
-  // sign-in. This is a frontend-only check (no server-side secret-key
-  // verification, since AttendX has no backend) — it stops casual bots
-  // and scripted submissions, but isn't a guarantee against a
-  // determined attacker inspecting the client code.
   const recaptchaResponse = grecaptcha.getResponse();
   if (!recaptchaResponse) {
     showMessage("Please complete the reCAPTCHA before logging in.", "error");
@@ -36,6 +37,17 @@ loginForm.addEventListener("submit", async (e) => {
   const password = document.getElementById("password").value;
 
   showMessage("", "");
+
+  const rateLimitStatus = await checkLoginAllowed(email);
+  if (rateLimitStatus.blocked) {
+    showMessage(
+      `Too many failed attempts. Please try again in ${rateLimitStatus.minutesRemaining} minute${rateLimitStatus.minutesRemaining === 1 ? "" : "s"}.`,
+      "error"
+    );
+    grecaptcha.reset();
+    return;
+  }
+
   loginBtn.disabled = true;
   loginBtn.textContent = "Logging in...";
 
@@ -100,7 +112,9 @@ loginForm.addEventListener("submit", async (e) => {
       }
     }
 
-    showMessage("Login successful! Redirecting...", "success");
+    await clearLoginAttempts(email);
+
+    showMessage("Login successful. Redirecting...", "success");
 
     setTimeout(() => {
       window.location.href = "lecturer-dashboard.html";
@@ -109,8 +123,17 @@ loginForm.addEventListener("submit", async (e) => {
   } catch (error) {
     console.error(error);
 
+    const newCount = await recordFailedAttempt(email);
+    const attemptsLeft = newCount !== null ? Math.max(0, RATE_LIMIT_CONFIG.MAX_ATTEMPTS - newCount) : null;
+
     if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password") {
-      showMessage("Incorrect email or password.", "error");
+      if (attemptsLeft !== null && attemptsLeft > 0 && attemptsLeft <= 2) {
+        showMessage(`Incorrect email or password. ${attemptsLeft} attempt${attemptsLeft === 1 ? "" : "s"} remaining before a temporary lockout.`, "error");
+      } else if (attemptsLeft === 0) {
+        showMessage(`Too many failed attempts. Please try again in ${RATE_LIMIT_CONFIG.LOCKOUT_MINUTES} minutes.`, "error");
+      } else {
+        showMessage("Incorrect email or password.", "error");
+      }
     } else if (error.code === "auth/user-not-found") {
       showMessage("No account found with this email.", "error");
     } else if (error.code === "auth/invalid-email") {

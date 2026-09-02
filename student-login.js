@@ -9,6 +9,12 @@ import {
   doc,
   getDoc
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import {
+  checkLoginAllowed,
+  recordFailedAttempt,
+  clearLoginAttempts,
+  RATE_LIMIT_CONFIG
+} from "./login-rate-limit.js";
 
 const loginForm = document.getElementById("loginForm");
 const loginBtn = document.getElementById("loginBtn");
@@ -38,7 +44,7 @@ function showUnverifiedMessage() {
       resendLink.textContent = "Sending...";
       try {
         await sendEmailVerification(pendingUnverifiedUser);
-        resendLink.textContent = "Sent! Check your inbox.";
+        resendLink.textContent = "Sent. Check your inbox.";
       } catch (error) {
         console.error("Error resending verification email:", error);
         resendLink.textContent = "Could not resend — try again shortly.";
@@ -50,11 +56,6 @@ function showUnverifiedMessage() {
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  // Require the reCAPTCHA checkbox to be completed before attempting
-  // sign-in. This is a frontend-only check (no server-side secret-key
-  // verification, since AttendX has no backend) — it stops casual bots
-  // and scripted submissions, but isn't a guarantee against a
-  // determined attacker inspecting the client code.
   const recaptchaResponse = grecaptcha.getResponse();
   if (!recaptchaResponse) {
     showMessage("Please complete the reCAPTCHA before logging in.", "error");
@@ -65,6 +66,17 @@ loginForm.addEventListener("submit", async (e) => {
   const password = document.getElementById("password").value;
 
   showMessage("", "");
+
+  const rateLimitStatus = await checkLoginAllowed(email);
+  if (rateLimitStatus.blocked) {
+    showMessage(
+      `Too many failed attempts. Please try again in ${rateLimitStatus.minutesRemaining} minute${rateLimitStatus.minutesRemaining === 1 ? "" : "s"}.`,
+      "error"
+    );
+    grecaptcha.reset();
+    return;
+  }
+
   loginBtn.disabled = true;
   loginBtn.textContent = "Logging in...";
 
@@ -74,6 +86,9 @@ loginForm.addEventListener("submit", async (e) => {
 
     // Block unverified students from proceeding. We sign them back out
     // immediately so no dashboard-eligible session is left active.
+    // Note: this is a correct credential, so it does NOT count as a
+    // failed attempt for rate-limiting purposes — the password itself
+    // was right, they just haven't verified yet.
     if (!user.emailVerified) {
       pendingUnverifiedUser = user;
       await signOut(auth);
@@ -120,7 +135,9 @@ loginForm.addEventListener("submit", async (e) => {
       }
     }
 
-    showMessage("Login successful! Redirecting...", "success");
+    await clearLoginAttempts(email);
+
+    showMessage("Login successful. Redirecting...", "success");
 
     setTimeout(() => {
       window.location.href = "student-dashboard.html";
@@ -129,8 +146,17 @@ loginForm.addEventListener("submit", async (e) => {
   } catch (error) {
     console.error(error);
 
+    const newCount = await recordFailedAttempt(email);
+    const attemptsLeft = newCount !== null ? Math.max(0, RATE_LIMIT_CONFIG.MAX_ATTEMPTS - newCount) : null;
+
     if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password") {
-      showMessage("Incorrect email or password.", "error");
+      if (attemptsLeft !== null && attemptsLeft > 0 && attemptsLeft <= 2) {
+        showMessage(`Incorrect email or password. ${attemptsLeft} attempt${attemptsLeft === 1 ? "" : "s"} remaining before a temporary lockout.`, "error");
+      } else if (attemptsLeft === 0) {
+        showMessage(`Too many failed attempts. Please try again in ${RATE_LIMIT_CONFIG.LOCKOUT_MINUTES} minutes.`, "error");
+      } else {
+        showMessage("Incorrect email or password.", "error");
+      }
     } else if (error.code === "auth/user-not-found") {
       showMessage("No account found with this email.", "error");
     } else if (error.code === "auth/invalid-email") {

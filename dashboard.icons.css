@@ -1,0 +1,42 @@
+/* ==========================
+   DASHBOARD ICONS
+   Line-style SVG icons replacing emoji in sidebar navigation and
+   stat cards across all four dashboards (super admin, school admin,
+   lecturer, student). Icons inherit color via currentColor, so they
+   automatically follow --primary / --text-light and dark mode with
+   no extra per-icon color rules.
+========================== */
+
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: -4px;
+  flex-shrink: 0;
+}
+
+.nav-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* stat-card-icon already has size/background/radius rules from
+   dashboard.css — this just sizes the svg inside it consistently,
+   the same pattern used for homepage-icons.css's .card-icon. */
+.stat-card-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

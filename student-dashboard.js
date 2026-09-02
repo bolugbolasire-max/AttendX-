@@ -14,6 +14,7 @@ import {
   getDoc,
   updateDoc,
   addDoc,
+  setDoc,
   collection,
   getDocs,
   query,
@@ -21,7 +22,8 @@ import {
   orderBy,
   limit,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { initSessionLock } from "./session-lock.js";
 
@@ -604,8 +606,24 @@ async function processCheckIn(sessionId) {
   }
 
   // 4. Write the check-in (includes the face-verification photo captured
-  // in step 1, if the browser supported camera access)
-  await addDoc(collection(db, "checkIns"), {
+  // in step 1, if the browser supported camera access).
+  //
+  // IMPORTANT: this uses a DETERMINISTIC document ID (sessionId +
+  // studentUid combined) instead of a random auto-generated one. The
+  // duplicate-check query above (step 2) only protects against
+  // duplicates through this app's own UI — it does nothing to stop
+  // someone bypassing the frontend entirely (e.g. calling the
+  // Firestore SDK directly from the browser console with the same
+  // login). By making the ID predictable, a second check-in for the
+  // same session+student would be writing to the exact same document
+  // ID as the first — and Firestore's own rules now explicitly reject
+  // overwriting an existing checkIns document (see firestore.rules,
+  // "allow create" requires the document NOT already exist). So the
+  // real, server-enforced duplicate protection lives in the rules;
+  // this ID scheme is what makes that enforcement possible at all.
+  const checkInDocId = `${sessionId}_${currentStudent.uid}`;
+
+  await setDoc(doc(db, "checkIns", checkInDocId), {
     sessionId,
     courseName: session.courseName || "",
     lecturerUid: session.lecturerUid || "",
@@ -618,6 +636,25 @@ async function processCheckIn(sessionId) {
     facePhoto: capturedFacePhoto || null,
     checkedInAt: serverTimestamp()
   });
+
+  // Keep the session's own checkInCount field accurate, so the
+  // lecturer dashboard's session history, attendance %, and analytics
+  // charts (which all read session.checkInCount rather than counting
+  // checkIns documents themselves) reflect reality. increment() is
+  // atomic — safe even if multiple students check in at the same
+  // moment, unlike reading the count and writing count+1 separately,
+  // which could lose updates under concurrent check-ins.
+  try {
+    await updateDoc(doc(db, "sessions", sessionId), {
+      checkInCount: increment(1)
+    });
+  } catch (countError) {
+    // The check-in itself already succeeded and is the source of
+    // truth — a failure here just means this session's cached count
+    // is temporarily stale, not that attendance was lost. Log it but
+    // don't block or alarm the student over a secondary field.
+    console.error("Could not update session checkInCount:", countError);
+  }
 
   // Notify the student their attendance was recorded. Failure here
   // should never block the check-in itself from succeeding, so this is

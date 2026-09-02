@@ -7,6 +7,12 @@ import {
   doc,
   getDoc
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import {
+  checkLoginAllowed,
+  recordFailedAttempt,
+  clearLoginAttempts,
+  RATE_LIMIT_CONFIG
+} from "./login-rate-limit.js";
 
 const loginForm = document.getElementById("loginForm");
 const loginBtn = document.getElementById("loginBtn");
@@ -35,6 +41,20 @@ loginForm.addEventListener("submit", async (e) => {
   const password = document.getElementById("password").value;
 
   showMessage("", "");
+
+  // Rate limit check happens BEFORE calling Firebase Auth at all —
+  // checking after would mean an already-blocked attacker still gets
+  // to try their password against Firebase, which defeats the point.
+  const rateLimitStatus = await checkLoginAllowed(email);
+  if (rateLimitStatus.blocked) {
+    showMessage(
+      `Too many failed attempts. Please try again in ${rateLimitStatus.minutesRemaining} minute${rateLimitStatus.minutesRemaining === 1 ? "" : "s"}.`,
+      "error"
+    );
+    grecaptcha.reset();
+    return;
+  }
+
   loginBtn.disabled = true;
   loginBtn.textContent = "Logging in...";
 
@@ -63,7 +83,11 @@ loginForm.addEventListener("submit", async (e) => {
       return;
     }
 
-    showMessage("Login successful! Redirecting...", "success");
+    // Successful, authorized login — clear any past failed-attempt
+    // history for this email so it starts fresh next time.
+    await clearLoginAttempts(email);
+
+    showMessage("Login successful. Redirecting...", "success");
 
     setTimeout(() => {
       window.location.href = "super-admin-dashboard.html";
@@ -72,8 +96,22 @@ loginForm.addEventListener("submit", async (e) => {
   } catch (error) {
     console.error(error);
 
+    // Any Firebase Auth failure counts toward the lockout — wrong
+    // password, unknown user, anything. Recording it here (rather
+    // than only for "wrong password" specifically) means an attacker
+    // can't dodge the limiter just by triggering a different error
+    // code.
+    const newCount = await recordFailedAttempt(email);
+    const attemptsLeft = newCount !== null ? Math.max(0, RATE_LIMIT_CONFIG.MAX_ATTEMPTS - newCount) : null;
+
     if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password") {
-      showMessage("Incorrect email or password.", "error");
+      if (attemptsLeft !== null && attemptsLeft > 0 && attemptsLeft <= 2) {
+        showMessage(`Incorrect email or password. ${attemptsLeft} attempt${attemptsLeft === 1 ? "" : "s"} remaining before a temporary lockout.`, "error");
+      } else if (attemptsLeft === 0) {
+        showMessage(`Too many failed attempts. Please try again in ${RATE_LIMIT_CONFIG.LOCKOUT_MINUTES} minutes.`, "error");
+      } else {
+        showMessage("Incorrect email or password.", "error");
+      }
     } else if (error.code === "auth/user-not-found") {
       showMessage("No account found with this email.", "error");
     } else if (error.code === "auth/invalid-email") {

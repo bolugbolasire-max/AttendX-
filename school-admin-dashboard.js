@@ -517,10 +517,10 @@ uploadCsvBtn.addEventListener("click", async () => {
   results.forEach((r) => {
     tableHTML += `
       <tr>
-        <td>${r.fullName}</td>
-        <td>${r.email}</td>
-        <td>${r.password || "—"}</td>
-        <td>${r.status}</td>
+        <td>${escapeHtml(r.fullName)}</td>
+        <td>${escapeHtml(r.email)}</td>
+        <td>${escapeHtml(r.password || "—")}</td>
+        <td>${escapeHtml(r.status)}</td>
       </tr>
     `;
   });
@@ -1180,8 +1180,8 @@ async function loadCourseRequests() {
       html += `
         <div class="history-item" data-request-id="${docSnap.id}">
           <div class="history-item-info">
-            <h4>${req.courseName}</h4>
-            <p>${req.courseCode || ""} — requested by ${req.requestedByName || "a lecturer"}</p>
+            <h4>${escapeHtml(req.courseName)}</h4>
+            <p>${escapeHtml(req.courseCode || "")} — requested by ${escapeHtml(req.requestedByName || "a lecturer")}</p>
           </div>
           <div class="school-row-actions">
             <button class="delete-school-btn approve-request-btn" data-request-id="${docSnap.id}" type="button">✅</button>
@@ -1268,6 +1268,11 @@ async function loadAttendanceSection() {
 
     // Overall attendance %: sum of checkInCount across all sessions,
     // compared against enrolled students × sessions held, per course.
+    //
+    // Previously this fired one "enrollments" query PER course this
+    // school offers — fine for a handful of courses, but slow and
+    // wasteful for a school with a large catalog. Fixed to a single
+    // query for this school's active enrollments, grouped in memory.
     let totalExpected = 0;
     let totalPresent = 0;
 
@@ -1278,26 +1283,28 @@ async function loadAttendanceSection() {
       byCourse[key].push(s);
     });
 
-    const courseNames = Object.keys(byCourse);
-    for (const courseName of courseNames) {
+    const enrollmentCountByCourse = {};
+    try {
+      const allEnrollmentsQuery = query(
+        collection(db, "enrollments"),
+        where("schoolId", "==", currentAdmin.schoolId),
+        where("status", "==", "active")
+      );
+      const enrollSnap = await getDocs(allEnrollmentsQuery);
+      enrollSnap.forEach((d) => {
+        const courseName = d.data().courseName || "Unknown";
+        enrollmentCountByCourse[courseName] = (enrollmentCountByCourse[courseName] || 0) + 1;
+      });
+    } catch (error) {
+      console.error("Error loading enrollments for attendance %:", error);
+    }
+
+    Object.keys(byCourse).forEach((courseName) => {
       const sessionsForCourse = byCourse[courseName];
       const presentCount = sessionsForCourse.reduce((sum, s) => sum + (s.checkInCount || 0), 0);
       totalPresent += presentCount;
-
-      try {
-        const enrollQuery = query(
-          collection(db, "enrollments"),
-          where("schoolId", "==", currentAdmin.schoolId),
-          where("courseName", "==", courseName),
-          where("status", "==", "active")
-        );
-        const enrollSnap = await getDocs(enrollQuery);
-        totalExpected += enrollSnap.size * sessionsForCourse.length;
-      } catch (error) {
-        // If enrollments can't be read for some reason, skip this
-        // course's contribution rather than showing a misleading %.
-      }
-    }
+      totalExpected += (enrollmentCountByCourse[courseName] || 0) * sessionsForCourse.length;
+    });
 
     attOverallPercent.textContent = totalExpected > 0
       ? `${Math.round((totalPresent / totalExpected) * 100)}%`

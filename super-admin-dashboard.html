@@ -2,381 +2,381 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Super Admin Dashboard | AttendX</title>
-  <script
-    src="https://js.sentry-cdn.com/f44bead631069101d38d346aee2b8eb4.min.js"
-    crossorigin="anonymous"
-  ></script>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="dashboard.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Super Admin Dashboard | AttendX</title>
+ <script
+ src="https://js.sentry-cdn.com/f44bead631069101d38d346aee2b8eb4.min.js"
+ crossorigin="anonymous"
+ ></script>
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="dashboard-icons.css">
+ <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
 
-  <div id="loadingScreen" class="loading-screen">
-    <div class="loading-content">
-      <h2 class="loading-logo">🎓 AttendX</h2>
-      <p class="loading-text">Loading<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></p>
-    </div>
-  </div>
+ <div id="loadingScreen" class="loading-screen">
+ <div class="loading-content">
+ <h2 class="loading-logo">AttendX</h2>
+ <p class="loading-text">Loading<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></p>
+ </div>
+ </div>
 
-  <div id="dashboardContent" class="dashboard-wrapper" style="display: none;">
+ <div id="dashboardContent" class="dashboard-wrapper" style="display: none;">
 
-    <aside class="sidebar">
-      <div class="sidebar-logo">
-        <div class="sidebar-logo-text">
-          <h2>🛡️ AttendX</h2>
-          <p>Super Admin</p>
-        </div>
-        <button id="themeToggleDash">🌙</button>
-      </div>
+ <aside class="sidebar">
+ <div class="sidebar-logo">
+ <div class="sidebar-logo-text">
+ <h2>AttendX</h2>
+ <p>Super Admin</p>
+ </div>
+ <button id="themeToggleDash">🌙</button>
+ </div>
 
-      <nav class="sidebar-nav">
-        <a href="#" class="nav-item active" data-section="overview">🏠 Dashboard</a>
-        <a href="#" class="nav-item" data-section="schools">🏫 Schools</a>
-        <a href="#" class="nav-item" data-section="schooladmins">👨‍💼 School Admins</a>
-        <a href="#" class="nav-item" data-section="lecturers">👨‍🏫 Lecturers</a>
-        <a href="#" class="nav-item" data-section="students">🎓 Students</a>
-        <a href="#" class="nav-item" data-section="courses">📚 Courses</a>
-        <a href="#" class="nav-item" data-section="attendance">📍 Attendance</a>
-        <a href="#" class="nav-item" data-section="analytics">📊 Analytics</a>
-        <a href="#" class="nav-item" data-section="security">🔐 Security</a>
-      </nav>
+ <nav class="sidebar-nav">
+ <a href="#" class="nav-item active" data-section="overview"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z"/></svg></span>Dashboard</a>
+ <a href="#" class="nav-item" data-section="schools"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></svg></span>Schools</a>
+ <a href="#" class="nav-item" data-section="schooladmins"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>School Admins</a>
+ <a href="#" class="nav-item" data-section="lecturers"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/><path d="M2 10l10-5 10 5-10 5z" transform="translate(0,-6) scale(0.55) translate(9,4)"/></svg></span>Lecturers</a>
+ <a href="#" class="nav-item" data-section="students"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg></span>Students</a>
+ <a href="#" class="nav-item" data-section="courses"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Courses</a>
+ <a href="#" class="nav-item" data-section="attendance"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s7-7.58 7-13a7 7 0 1 0-14 0c0 5.42 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg></span>Attendance</a>
+ <a href="#" class="nav-item" data-section="analytics"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>Analytics</a>
+ <a href="#" class="nav-item" data-section="security"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3.5 9.5 8 11 4.5-1.5 8-5.5 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></span>Security</a>
+ </nav>
 
-      <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
-    </aside>
+ <button id="logoutBtn" class="logout-btn">Logout</button>
+ </aside>
 
-    <main class="main-content">
+ <main class="main-content">
 
-      <header class="dashboard-header">
-        <div>
-          <h1 id="welcomeMessage">Welcome, Super Admin</h1>
-        </div>
-        <div class="header-user">
-          <span id="userEmail"></span>
-        </div>
-      </header>
+ <header class="dashboard-header">
+ <div>
+ <h1 id="welcomeMessage">Welcome, Super Admin</h1>
+ </div>
+ <div class="header-user">
+ <span id="userEmail"></span>
+ </div>
+ </header>
 
-      <!-- ============================================================
-           OVERVIEW
-      ============================================================= -->
-      <section id="overview" class="dashboard-section active">
-        <h2>Platform Overview</h2>
-        <div class="stat-cards">
-          <div class="stat-card">
-            <div class="stat-card-icon">🏫</div>
-            <div class="stat-card-body">
-              <h3 id="ovSchoolCount">0</h3>
-              <p>Total Schools</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon amber">👨‍💼</div>
-            <div class="stat-card-body">
-              <h3 id="ovAdminCount">0</h3>
-              <p>School Admins</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon green">👨‍🏫</div>
-            <div class="stat-card-body">
-              <h3 id="ovLecturerCount">0</h3>
-              <p>Lecturers</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon rose">🎓</div>
-            <div class="stat-card-body">
-              <h3 id="ovStudentCount">0</h3>
-              <p>Students</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon">📚</div>
-            <div class="stat-card-body">
-              <h3 id="ovCourseCount">0</h3>
-              <p>Total Courses</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon green">📍</div>
-            <div class="stat-card-body">
-              <h3 id="ovSessionCount">0</h3>
-              <p>Attendance Sessions</p>
-            </div>
-          </div>
-        </div>
+ <!-- ============================================================
+ OVERVIEW
+ ============================================================= -->
+ <section id="overview" class="dashboard-section active">
+ <h2>Platform Overview</h2>
+ <div class="stat-cards">
+ <div class="stat-card">
+ <div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="ovSchoolCount">0</h3>
+ <p>Total Schools</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon amber"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="ovAdminCount">0</h3>
+ <p>School Admins</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/><path d="M2 10l10-5 10 5-10 5z" transform="translate(0,-6) scale(0.55) translate(9,4)"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="ovLecturerCount">0</h3>
+ <p>Lecturers</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon rose"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="ovStudentCount">0</h3>
+ <p>Students</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="ovCourseCount">0</h3>
+ <p>Total Courses</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon green"><svg viewBox="0 0 24 24"><path d="M12 22s7-7.58 7-13a7 7 0 1 0-14 0c0 5.42 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="ovSessionCount">0</h3>
+ <p>Attendance Sessions</p>
+ </div>
+ </div>
+ </div>
 
-        <div class="session-card" style="max-width:100%; margin-top:24px;">
-          <h3>🏫 Recently Added Schools</h3>
-          <div id="ovRecentSchools" class="session-history-list">
-            <p class="placeholder-text">Loading...</p>
-          </div>
-        </div>
-      </section>
+ <div class="session-card" style="max-width:100%; margin-top:24px;">
+ <h3>Recently Added Schools</h3>
+ <div id="ovRecentSchools" class="session-history-list">
+ <p class="placeholder-text">Loading...</p>
+ </div>
+ </div>
+ </section>
 
-      <!-- ============================================================
-           SCHOOLS
-      ============================================================= -->
-      <section id="schools" class="dashboard-section">
-        <h2>School Management</h2>
+ <!-- ============================================================
+ SCHOOLS
+ ============================================================= -->
+ <section id="schools" class="dashboard-section">
+ <h2>School Management</h2>
 
-        <div class="session-card">
-          <h3>➕ Add New School</h3>
+ <div class="session-card">
+ <h3>Add New School</h3>
 
-          <div class="form-group">
-            <label for="schoolNameInput">School Name</label>
-            <input type="text" id="schoolNameInput" placeholder="e.g. Federal University of Technology">
-          </div>
+ <div class="form-group">
+ <label for="schoolNameInput">School Name</label>
+ <input type="text" id="schoolNameInput" placeholder="e.g. Federal University of Technology">
+ </div>
 
-          <div class="form-group">
-            <label for="schoolStatusSelect">Status</label>
-            <select id="schoolStatusSelect">
-              <option value="active">Active</option>
-              <option value="trial">Trial</option>
-              <option value="suspended">Suspended</option>
-            </select>
-          </div>
+ <div class="form-group">
+ <label for="schoolStatusSelect">Status</label>
+ <select id="schoolStatusSelect">
+ <option value="active">Active</option>
+ <option value="trial">Trial</option>
+ <option value="suspended">Suspended</option>
+ </select>
+ </div>
 
-          <div id="schoolFormMessage" class="form-message"></div>
+ <div id="schoolFormMessage" class="form-message"></div>
 
-          <button id="addSchoolBtn" type="button">Add School</button>
-        </div>
+ <button id="addSchoolBtn" type="button">Add School</button>
+ </div>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>📋 All Schools</h3>
+ <div class="session-card" style="max-width:100%;">
+ <h3>All Schools</h3>
 
-          <div class="form-group" style="max-width:340px;">
-            <input type="text" id="schoolSearchInput" placeholder="Search schools by name...">
-          </div>
+ <div class="form-group" style="max-width:340px;">
+ <input type="text" id="schoolSearchInput" placeholder="Search schools by name...">
+ </div>
 
-          <div id="schoolsList" class="session-history-list">
-            <p class="placeholder-text">Loading schools...</p>
-          </div>
-        </div>
+ <div id="schoolsList" class="session-history-list">
+ <p class="placeholder-text">Loading schools...</p>
+ </div>
+ </div>
 
-      </section>
+ </section>
 
-      <!-- ============================================================
-           SCHOOL ADMINS
-      ============================================================= -->
-      <section id="schooladmins" class="dashboard-section">
-        <h2>School Admin Management</h2>
+ <!-- ============================================================
+ SCHOOL ADMINS
+ ============================================================= -->
+ <section id="schooladmins" class="dashboard-section">
+ <h2>School Admin Management</h2>
 
-        <div class="session-card">
-          <h3>👤 Create School Admin</h3>
+ <div class="session-card">
+ <h3>Create School Admin</h3>
 
-          <div class="form-group">
-            <label for="adminFullName">Full Name</label>
-            <input type="text" id="adminFullName" placeholder="e.g. Jane Doe">
-          </div>
+ <div class="form-group">
+ <label for="adminFullName">Full Name</label>
+ <input type="text" id="adminFullName" placeholder="e.g. Jane Doe">
+ </div>
 
-          <div class="form-group">
-            <label for="adminEmail">Email Address</label>
-            <input type="email" id="adminEmail" placeholder="e.g. admin@school.edu">
-          </div>
+ <div class="form-group">
+ <label for="adminEmail">Email Address</label>
+ <input type="email" id="adminEmail" placeholder="e.g. admin@school.edu">
+ </div>
 
-          <div class="form-group">
-            <label for="adminPassword">Temporary Password</label>
-            <input type="text" id="adminPassword" placeholder="Give this to the admin securely">
-          </div>
+ <div class="form-group">
+ <label for="adminPassword">Temporary Password</label>
+ <input type="text" id="adminPassword" placeholder="Give this to the admin securely">
+ </div>
 
-          <div class="form-group">
-            <label for="adminSchoolSelect">Assign to School</label>
-            <select id="adminSchoolSelect">
-              <option value="">Loading schools...</option>
-            </select>
-          </div>
+ <div class="form-group">
+ <label for="adminSchoolSelect">Assign to School</label>
+ <select id="adminSchoolSelect">
+ <option value="">Loading schools...</option>
+ </select>
+ </div>
 
-          <div id="adminFormMessage" class="form-message"></div>
+ <div id="adminFormMessage" class="form-message"></div>
 
-          <button id="createAdminBtn" type="button">Create School Admin</button>
-        </div>
+ <button id="createAdminBtn" type="button">Create School Admin</button>
+ </div>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>📋 All School Admins</h3>
+ <div class="session-card" style="max-width:100%;">
+ <h3>All School Admins</h3>
 
-          <div class="form-group" style="max-width:340px;">
-            <input type="text" id="adminSearchInput" placeholder="Search admins by name or email...">
-          </div>
+ <div class="form-group" style="max-width:340px;">
+ <input type="text" id="adminSearchInput" placeholder="Search admins by name or email...">
+ </div>
 
-          <div id="adminsList" class="session-history-list">
-            <p class="placeholder-text">Loading admins...</p>
-          </div>
-        </div>
-      </section>
+ <div id="adminsList" class="session-history-list">
+ <p class="placeholder-text">Loading admins...</p>
+ </div>
+ </div>
+ </section>
 
-      <!-- ============================================================
-           LECTURERS
-      ============================================================= -->
-      <section id="lecturers" class="dashboard-section">
-        <h2>Lecturer Monitoring</h2>
+ <!-- ============================================================
+ LECTURERS
+ ============================================================= -->
+ <section id="lecturers" class="dashboard-section">
+ <h2>Lecturer Monitoring</h2>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>👨‍🏫 All Lecturers</h3>
+ <div class="session-card" style="max-width:100%;">
+ <h3>All Lecturers</h3>
 
-          <div class="form-group" style="max-width:340px;">
-            <input type="text" id="lecturerSearchInput" placeholder="Search lecturers by name, email or school...">
-          </div>
+ <div class="form-group" style="max-width:340px;">
+ <input type="text" id="lecturerSearchInput" placeholder="Search lecturers by name, email or school...">
+ </div>
 
-          <div id="lecturersList" class="session-history-list">
-            <p class="placeholder-text">Loading lecturers...</p>
-          </div>
-        </div>
-      </section>
+ <div id="lecturersList" class="session-history-list">
+ <p class="placeholder-text">Loading lecturers...</p>
+ </div>
+ </div>
+ </section>
 
-      <!-- ============================================================
-           STUDENTS
-      ============================================================= -->
-      <section id="students" class="dashboard-section">
-        <h2>Student Monitoring</h2>
+ <!-- ============================================================
+ STUDENTS
+ ============================================================= -->
+ <section id="students" class="dashboard-section">
+ <h2>Student Monitoring</h2>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>🎓 All Students</h3>
+ <div class="session-card" style="max-width:100%;">
+ <h3>All Students</h3>
 
-          <div class="form-group" style="max-width:340px;">
-            <input type="text" id="studentSearchInput" placeholder="Search students by name, matric no. or school...">
-          </div>
+ <div class="form-group" style="max-width:340px;">
+ <input type="text" id="studentSearchInput" placeholder="Search students by name, matric no. or school...">
+ </div>
 
-          <div id="studentsList" class="session-history-list">
-            <p class="placeholder-text">Loading students...</p>
-          </div>
-        </div>
+ <div id="studentsList" class="session-history-list">
+ <p class="placeholder-text">Loading students...</p>
+ </div>
+ </div>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>📍 Attendance Records for Selected Student</h3>
-          <p class="request-hint" id="studentAttendanceHint">Click "View Attendance" next to a student above.</p>
-          <div id="studentAttendanceRecords" class="session-history-list"></div>
-        </div>
-      </section>
+ <div class="session-card" style="max-width:100%;">
+ <h3>Attendance Records for Selected Student</h3>
+ <p class="request-hint" id="studentAttendanceHint">Click "View Attendance" next to a student above.</p>
+ <div id="studentAttendanceRecords" class="session-history-list"></div>
+ </div>
+ </section>
 
-      <!-- ============================================================
-           COURSES
-      ============================================================= -->
-      <section id="courses" class="dashboard-section">
-        <h2>Course Monitoring</h2>
+ <!-- ============================================================
+ COURSES
+ ============================================================= -->
+ <section id="courses" class="dashboard-section">
+ <h2>Course Monitoring</h2>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>📚 All Courses</h3>
+ <div class="session-card" style="max-width:100%;">
+ <h3>All Courses</h3>
 
-          <div class="form-group" style="max-width:340px;">
-            <input type="text" id="courseSearchInput" placeholder="Search courses by name, code or school...">
-          </div>
+ <div class="form-group" style="max-width:340px;">
+ <input type="text" id="courseSearchInput" placeholder="Search courses by name, code or school...">
+ </div>
 
-          <div id="coursesList" class="session-history-list">
-            <p class="placeholder-text">Loading courses...</p>
-          </div>
-        </div>
-      </section>
+ <div id="coursesList" class="session-history-list">
+ <p class="placeholder-text">Loading courses...</p>
+ </div>
+ </div>
+ </section>
 
-      <!-- ============================================================
-           ATTENDANCE
-      ============================================================= -->
-      <section id="attendance" class="dashboard-section">
-        <h2>Attendance Monitoring</h2>
+ <!-- ============================================================
+ ATTENDANCE
+ ============================================================= -->
+ <section id="attendance" class="dashboard-section">
+ <h2>Attendance Monitoring</h2>
 
-        <div class="stat-cards">
-          <div class="stat-card">
-            <div class="stat-card-icon">📍</div>
-            <div class="stat-card-body">
-              <h3 id="attTotalSessions">0</h3>
-              <p>Total Sessions</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon green">✅</div>
-            <div class="stat-card-body">
-              <h3 id="attTodaySessions">0</h3>
-              <p>Sessions Today</p>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-icon amber">📊</div>
-            <div class="stat-card-body">
-              <h3 id="attOverallPercent">0%</h3>
-              <p>Overall Attendance</p>
-            </div>
-          </div>
-        </div>
+ <div class="stat-cards">
+ <div class="stat-card">
+ <div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M12 22s7-7.58 7-13a7 7 0 1 0-14 0c0 5.42 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="attTotalSessions">0</h3>
+ <p>Total Sessions</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon green"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="attTodaySessions">0</h3>
+ <p>Sessions Today</p>
+ </div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-card-icon amber"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
+ <div class="stat-card-body">
+ <h3 id="attOverallPercent">0%</h3>
+ <p>Overall Attendance</p>
+ </div>
+ </div>
+ </div>
 
-        <div class="session-card" style="max-width:100%; margin-top:24px;">
-          <h3>🕒 Recent Attendance Sessions</h3>
-          <div id="attRecentList" class="session-history-list">
-            <p class="placeholder-text">Loading...</p>
-          </div>
-        </div>
-      </section>
+ <div class="session-card" style="max-width:100%; margin-top:24px;">
+ <h3>Recent Attendance Sessions</h3>
+ <div id="attRecentList" class="session-history-list">
+ <p class="placeholder-text">Loading...</p>
+ </div>
+ </div>
+ </section>
 
-      <!-- ============================================================
-           ANALYTICS
-      ============================================================= -->
-      <section id="analytics" class="dashboard-section">
-        <h2>Analytics</h2>
+ <!-- ============================================================
+ ANALYTICS
+ ============================================================= -->
+ <section id="analytics" class="dashboard-section">
+ <h2>Analytics</h2>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>🏫 School Growth (schools added over time)</h3>
-          <canvas id="schoolGrowthChart" height="90"></canvas>
-        </div>
+ <div class="session-card" style="max-width:100%;">
+ <h3>School Growth (schools added over time)</h3>
+ <canvas id="schoolGrowthChart" height="90"></canvas>
+ </div>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>📍 Attendance Trend (sessions per day, last 14 days)</h3>
-          <canvas id="attendanceTrendChart" height="90"></canvas>
-        </div>
+ <div class="session-card" style="max-width:100%;">
+ <h3>Attendance Trend (sessions per day, last 14 days)</h3>
+ <canvas id="attendanceTrendChart" height="90"></canvas>
+ </div>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>👥 User Registration Breakdown</h3>
-          <canvas id="userBreakdownChart" height="120"></canvas>
-        </div>
-      </section>
+ <div class="session-card" style="max-width:100%;">
+ <h3>User Registration Breakdown</h3>
+ <canvas id="userBreakdownChart" height="120"></canvas>
+ </div>
+ </section>
 
-      <!-- ============================================================
-           SECURITY
-      ============================================================= -->
-      <section id="security" class="dashboard-section">
-        <h2>Security Controls</h2>
+ <!-- ============================================================
+ SECURITY
+ ============================================================= -->
+ <section id="security" class="dashboard-section">
+ <h2>Security Controls</h2>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>🚫 Blocked / Disabled Accounts</h3>
-          <p class="request-hint">Accounts disabled across School Admins, Lecturers and Students.</p>
-          <div id="blockedAccountsList" class="session-history-list">
-            <p class="placeholder-text">Loading...</p>
-          </div>
-        </div>
+ <div class="session-card" style="max-width:100%;">
+ <h3>Blocked / Disabled Accounts</h3>
+ <p class="request-hint">Accounts disabled across School Admins, Lecturers and Students.</p>
+ <div id="blockedAccountsList" class="session-history-list">
+ <p class="placeholder-text">Loading...</p>
+ </div>
+ </div>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>⚠️ Suspicious Activity</h3>
-          <p class="request-hint">Flags schools with unusually high attendance-session volume in the last 24 hours — a common sign of misuse. This is a heuristic, not a guarantee.</p>
-          <div id="suspiciousActivityList" class="session-history-list">
-            <p class="placeholder-text">Loading...</p>
-          </div>
-        </div>
+ <div class="session-card" style="max-width:100%;">
+ <h3>Suspicious Activity</h3>
+ <p class="request-hint">Flags schools with unusually high attendance-session volume in the last 24 hours — a common sign of misuse. This is a heuristic, not a guarantee.</p>
+ <div id="suspiciousActivityList" class="session-history-list">
+ <p class="placeholder-text">Loading...</p>
+ </div>
+ </div>
 
-        <div class="session-card" style="max-width:100%;">
-          <h3>🔒 Force Logout a User</h3>
-          <p class="request-hint">
-            Marks the account as disabled, which blocks their next login attempt.
-            This does not immediately kill an already-open browser session on their device —
-            Firebase Auth has no built-in "kill session now" for client SDKs — but it will stop them
-            from logging back in, and your app's own auth guard checks account status on every page load.
-          </p>
-          <div class="form-group" style="max-width:400px;">
-            <label for="forceLogoutEmailInput">User email</label>
-            <input type="email" id="forceLogoutEmailInput" placeholder="user@school.edu">
-          </div>
-          <div id="forceLogoutMessage" class="form-message"></div>
-          <button id="forceLogoutBtn" type="button" style="max-width:400px;">Disable &amp; Force Logout</button>
-        </div>
-      </section>
+ <div class="session-card" style="max-width:100%;">
+ <h3>Force Logout a User</h3>
+ <p class="request-hint">Marks the account as disabled, which blocks their next login attempt.
+ This does not immediately kill an already-open browser session on their device —
+ Firebase Auth has no built-in "kill session now" for client SDKs — but it will stop them
+ from logging back in, and your app's own auth guard checks account status on every page load.
+ </p>
+ <div class="form-group" style="max-width:400px;">
+ <label for="forceLogoutEmailInput">User email</label>
+ <input type="email" id="forceLogoutEmailInput" placeholder="user@school.edu">
+ </div>
+ <div id="forceLogoutMessage" class="form-message"></div>
+ <button id="forceLogoutBtn" type="button" style="max-width:400px;">Disable &amp; Force Logout</button>
+ </div>
+ </section>
 
-    </main>
-  </div>
+ </main>
+ </div>
 
-  <script src="dashboard-theme.js"></script>
-  <script type="module" src="super-admin-dashboard.js"></script>
+ <script src="dashboard-theme.js"></script>
+ <script type="module" src="super-admin-dashboard.js"></script>
 
 </body>
 </html>

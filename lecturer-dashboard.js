@@ -66,6 +66,8 @@ const reportMessage = document.getElementById("reportMessage");
 const exportCsvBtn = document.getElementById("exportCsvBtn");
 const exportPdfBtn = document.getElementById("exportPdfBtn");
 const attendeeTableContainer = document.getElementById("attendeeTableContainer");
+const liveAttendeeList = document.getElementById("liveAttendeeList");
+const liveAttendeeCount = document.getElementById("liveAttendeeCount");
 const courseReportSelect = document.getElementById("courseReportSelect");
 const courseReportContainer = document.getElementById("courseReportContainer");
 
@@ -101,6 +103,7 @@ const courseComparisonContainer = document.getElementById("courseComparisonConta
 let lecturerSessions = []; // cache of this lecturer's sessions, used by the Reports dropdown
 let allCoursesForLecturer = []; // cache of this school's courses, used by search/filter/dropdowns
 let currentQrExpiryTimer = null; // handle for the QR expiry countdown, cleared on session end
+let liveAttendeeUnsubscribe = null; // handle for the live onSnapshot listener on this session's checkIns, cleared on session end
 
 let currentLecturer = null; // filled in once auth guard confirms lecturer
 let currentSessionId = null; // Firestore doc id of the active session
@@ -338,8 +341,8 @@ reportSessionSelect.addEventListener("change", async () => {
 
       tableHTML += `
         <tr>
-          <td>${checkIn.studentName || ""}</td>
-          <td>${checkIn.matricNumber || ""}</td>
+          <td>${escapeHtmlLect(checkIn.studentName || "")}</td>
+          <td>${escapeHtmlLect(checkIn.matricNumber || "")}</td>
           <td>${timeText}</td>
         </tr>
       `;
@@ -726,8 +729,8 @@ async function loadMyCourseRequests() {
       html += `
         <div class="history-item">
           <div class="history-item-info">
-            <h4>${req.courseName}</h4>
-            <p>${req.courseCode || ""}</p>
+            <h4>${escapeHtmlLect(req.courseName)}</h4>
+            <p>${escapeHtmlLect(req.courseCode || "")}</p>
           </div>
           <span class="history-badge ${req.status}">${statusLabel}</span>
         </div>
@@ -1044,6 +1047,64 @@ function getCurrentLocation() {
 }
 
 // ==========================
+// ==========================
+// LIVE ATTENDANCE (active session card)
+// Watches the checkIns collection for this specific session in real
+// time, so the lecturer sees names appear as students check in —
+// no manual refresh or reselecting needed. Started when a session
+// begins, stopped when it ends or the lecturer navigates away, so it
+// never keeps running (and consuming reads) once it's no longer
+// useful.
+// ==========================
+function startLiveAttendeeListener(sessionId) {
+  stopLiveAttendeeListener(); // guard against a stale listener from a previous session still running
+
+  const liveQuery = query(
+    collection(db, "checkIns"),
+    where("sessionId", "==", sessionId),
+    orderBy("checkedInAt", "desc")
+  );
+
+  liveAttendeeUnsubscribe = onSnapshot(liveQuery, (snapshot) => {
+    liveAttendeeCount.textContent = snapshot.size.toString();
+
+    if (snapshot.empty) {
+      liveAttendeeList.innerHTML = `<p class="placeholder-text">Waiting for students to check in...</p>`;
+      return;
+    }
+
+    liveAttendeeList.innerHTML = snapshot.docs.map((docSnap) => {
+      const checkIn = docSnap.data();
+      const timeText = checkIn.checkedInAt && checkIn.checkedInAt.toDate
+        ? checkIn.checkedInAt.toDate().toLocaleTimeString()
+        : "Just now";
+
+      return `
+        <div class="history-item">
+          <div class="history-item-info">
+            <h4>${escapeHtmlLect(checkIn.studentName || "Unknown student")}</h4>
+            <p>${escapeHtmlLect(checkIn.matricNumber || "")}</p>
+          </div>
+          <span class="history-badge approved">${timeText}</span>
+        </div>
+      `;
+    }).join("");
+  }, (error) => {
+    console.error("Live attendee listener error:", error);
+    liveAttendeeList.innerHTML = `<p class="placeholder-text">Couldn't load live attendance — check your connection.</p>`;
+  });
+}
+
+function stopLiveAttendeeListener() {
+  if (liveAttendeeUnsubscribe) {
+    liveAttendeeUnsubscribe();
+    liveAttendeeUnsubscribe = null;
+  }
+  liveAttendeeCount.textContent = "0";
+  liveAttendeeList.innerHTML = `<p class="placeholder-text">Waiting for students to check in...</p>`;
+}
+
+// ==========================
 // SESSION-STARTED NOTIFICATIONS
 // Looks up everyone actively enrolled in this course at this school,
 // and writes one "notifications" doc per student. Fire-and-forget from
@@ -1164,6 +1225,10 @@ startSessionBtn.addEventListener("click", async () => {
     sessionFormCard.style.display = "none";
     activeSessionCard.style.display = "block";
 
+    // Start watching this session's check-ins live, so names appear
+    // as students check in without the lecturer needing to refresh.
+    startLiveAttendeeListener(currentSessionId);
+
     // Refresh the history list and stats to include this new session
     loadSessionHistory();
 
@@ -1205,6 +1270,7 @@ endSessionBtn.addEventListener("click", async () => {
       clearInterval(currentQrExpiryTimer);
       currentQrExpiryTimer = null;
     }
+    stopLiveAttendeeListener();
     activeSessionCard.style.display = "none";
     sessionFormCard.style.display = "block";
     startSessionBtn.disabled = false;
