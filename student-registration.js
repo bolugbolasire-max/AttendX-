@@ -19,6 +19,7 @@ const registerForm = document.getElementById("registerForm");
 const registerBtn = document.getElementById("registerBtn");
 const formMessage = document.getElementById("formMessage");
 const schoolSelect = document.getElementById("schoolSelect");
+const agreeTerms = document.getElementById("agreeTerms");
 
 function showMessage(text, type) {
   formMessage.textContent = text;
@@ -93,6 +94,16 @@ registerForm.addEventListener("submit", async (e) => {
     return;
   }
 
+  // Require explicit agreement to the Terms and Conditions / Privacy
+  // Policy before an account can be created. Checked as an explicit
+  // guard here (not just relying on the checkbox's `required` HTML
+  // attribute) so it can't be bypassed by a programmatic form submit
+  // or a browser that doesn't enforce checkbox validity the same way.
+  if (!agreeTerms.checked) {
+    showMessage("Please agree to the Terms and Conditions and Privacy Policy to continue.", "error");
+    return;
+  }
+
   // Require the reCAPTCHA checkbox to be completed before attempting
   // account creation. This is a frontend-only check (no server-side
   // secret-key verification, since AttendX has no backend) — it stops
@@ -115,7 +126,10 @@ registerForm.addEventListener("submit", async (e) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    // 2. Save the extra profile info in Firestore, linked by the same UID
+    // 2. Save the extra profile info in Firestore, linked by the same UID.
+    // termsAcceptedAt records when this account agreed to the Terms —
+    // kept as a timestamped record in case it's ever needed to show
+    // consent was given, not just assumed.
     await setDoc(doc(db, "users", user.uid), {
       fullName,
       matricNumber,
@@ -124,6 +138,7 @@ registerForm.addEventListener("submit", async (e) => {
       department,
       email,
       role: "student",
+      termsAcceptedAt: serverTimestamp(),
       createdAt: serverTimestamp()
     });
 
