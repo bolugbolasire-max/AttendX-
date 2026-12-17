@@ -11,4 +11,4 @@ Disallow: /lecturer-dashboard.html
 Disallow: /student-dashboard.html
 Disallow: /account-disabled.html
 
-Sitemap: https://attendx00.netlify.app/sitemap.xml
+Sitemap: https://attendx.loc.cc/sitemap.xml
